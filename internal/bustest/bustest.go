@@ -204,6 +204,12 @@ func (e *Env) ResetBus(t testing.TB, o bus.ProvisionOptions) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
+	// Library default is 1 GiB per stream, which several streams in a row exceed the file store
+	// reservation of a CI runner (JetStream err 10047 "insufficient storage resources").
+	// Tests that set MaxBytes explicitly keep their value.
+	if o.MaxBytes == 0 {
+		o.MaxBytes = 16 << 20
+	}
 	nc := e.Connect(t, bus.AdminUser)
 	js, err := jetstream.New(nc)
 	if err != nil {
