@@ -230,7 +230,7 @@ func (c *Client) Emit(ctx context.Context, tenant ids.ID, ops []Op) ([]Result, e
 	if err != nil {
 		return nil, unavailable(errors.New("gateway unreachable"), 0) // the url error could carry a token-free host; keep text out anyway
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if err != nil {
 		return nil, unavailable(errors.New("gateway response unreadable"), 0)

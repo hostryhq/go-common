@@ -95,7 +95,7 @@ func (s PGStore) Candidates(ctx context.Context, k RowKey) ([]Candidate, error) 
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []Candidate
 	for rows.Next() {
 		var c Candidate
@@ -147,7 +147,7 @@ func (s PGStore) RowsOfOp(ctx context.Context, tenant string, r OpRef) ([]RowKey
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []RowKey
 	for rows.Next() {
 		k := RowKey{Tenant: tenant}
@@ -184,10 +184,10 @@ func (s PGStore) Voided(ctx context.Context, tenant string, refs []OpRef) (map[O
 			out[r] = true
 		}
 		if err := rows.Err(); err != nil {
-			rows.Close()
+			_ = rows.Close()
 			return nil, err
 		}
-		rows.Close()
+		_ = rows.Close()
 	}
 	return out, nil
 }
@@ -240,7 +240,7 @@ func (s PGStore) Erased(ctx context.Context, tenant string, r OpRef) (bool, erro
 	if err != nil {
 		return false, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	found := rows.Next()
 	return found, rows.Err()
 }
