@@ -90,7 +90,7 @@ func ParseHLC(s string) (HLC, error) {
 		return HLC{}, fmt.Errorf("sync: hlc %q is not 16 hex characters", s)
 	}
 	for i := 0; i < len(s); i++ {
-		if c := s[i]; !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+		if c := s[i]; (c < '0' || c > '9') && (c < 'a' || c > 'f') {
 			return HLC{}, fmt.Errorf("sync: hlc %q is not lowercase hex", s)
 		}
 	}

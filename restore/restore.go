@@ -111,7 +111,7 @@ func (r *Reader) Current(ctx context.Context) (Epoch, error) {
 	if err != nil {
 		return Epoch{}, err
 	}
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 	var id, class string
 	var rec, stamped any
 	err = db.QueryRowContext(ctx,

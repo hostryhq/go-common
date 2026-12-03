@@ -7,7 +7,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -159,6 +158,6 @@ func RequireNotFoundAcrossTenants(t testing.TB, h http.Handler, path string, oth
 	t.Helper()
 	rec := Do(t, h, http.MethodGet, path, nil, AsTenant(other))
 	if rec.Code != http.StatusNotFound {
-		t.Fatal(fmt.Sprintf("cross-tenant GET %s = %d, want 404", path, rec.Code))
+		t.Fatalf("cross-tenant GET %s = %d, want 404", path, rec.Code)
 	}
 }
