@@ -98,11 +98,11 @@ func Parse(s string) (ID, error) {
 			continue
 		}
 		c := s[i]
-		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
 			return "", ErrInvalid
 		}
 	}
-	if s[14] != '7' || !(s[19] == '8' || s[19] == '9' || s[19] == 'a' || s[19] == 'b') {
+	if s[14] != '7' || (s[19] != '8' && s[19] != '9' && s[19] != 'a' && s[19] != 'b') {
 		return "", ErrInvalid
 	}
 	return ID(s), nil

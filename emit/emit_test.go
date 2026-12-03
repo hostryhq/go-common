@@ -140,7 +140,8 @@ func TestEmitRefusesAResultThatDoesNotMatchTheRequest(t *testing.T) {
 }
 
 func TestKeysAreDeterministicAndDistinct(t *testing.T) {
-	if DeriveKey("abc", 0) != DeriveKey("abc", 0) || DeriveKey("abc", 0) == DeriveKey("abc", 1) || DeriveKey("abc", 0) == DeriveKey("abd", 0) {
+	first, again := DeriveKey("abc", 0), DeriveKey("abc", 0)
+	if first != again || first == DeriveKey("abc", 1) || first == DeriveKey("abd", 0) {
 		t.Fatal("DeriveKey must be stable per (key, n) and differ otherwise")
 	}
 	if len(DeriveKey("x", 1)) > 128 {

@@ -143,7 +143,7 @@ func (r *Relay) Run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	locked := false
 	defer func() {
 		if locked {
@@ -238,7 +238,7 @@ func (r *Relay) relayBatch(ctx context.Context) (int, error) {
 	for rows.Next() {
 		var x row
 		if err := rows.Scan(&x.id, &x.subject, &x.payload); err != nil {
-			rows.Close()
+			_ = rows.Close()
 			return 0, err
 		}
 		batch = append(batch, x)
@@ -246,7 +246,7 @@ func (r *Relay) relayBatch(ctx context.Context) (int, error) {
 	if err := rows.Err(); err != nil {
 		return 0, err
 	}
-	rows.Close()
+	_ = rows.Close()
 	for i, x := range batch {
 		if err := r.Sink.Publish(ctx, x.subject, x.id, x.payload); err != nil {
 			return i, err

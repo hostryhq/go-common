@@ -192,14 +192,14 @@ func (q *Queue) drainOne(ctx context.Context, skip map[string]bool) (n int, done
 	for rows.Next() {
 		var t string
 		if err := rows.Scan(&t); err != nil {
-			rows.Close()
+			_ = rows.Close()
 			return 0, false, err
 		}
 		if !skip[t] {
 			due = append(due, t)
 		}
 	}
-	rows.Close()
+	_ = rows.Close()
 	if err := rows.Err(); err != nil {
 		return 0, false, err
 	}
@@ -238,7 +238,7 @@ func (q *Queue) claim(ctx context.Context, tx *sql.Tx, tenant string) ([]row, er
 	if err != nil {
 		return nil, err
 	}
-	defer rs.Close()
+	defer func() { _ = rs.Close() }()
 	var out []row
 	for rs.Next() {
 		var r row

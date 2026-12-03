@@ -85,7 +85,7 @@ func freePort() (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	defer l.Close()
+	defer func() { _ = l.Close() }()
 	return l.Addr().(*net.TCPAddr).Port, nil
 }
 
@@ -159,7 +159,7 @@ func start() (*Env, string) {
 
 func (e *Env) stop() {
 	if e.PGAdmin != nil {
-		e.PGAdmin.Close()
+		_ = e.PGAdmin.Close()
 	}
 	cmd := exec.Command("docker", "compose", "-f", e.compose, "-p", e.project, "down", "-v", "--timeout", "2")
 	cmd.Env = append(os.Environ(), "HOSTRY_NATS_CONF_DIR="+e.confDir)
@@ -240,7 +240,7 @@ func (e *Env) NewDB(t testing.TB) *sql.DB {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { db.Close() })
+	t.Cleanup(func() { _ = db.Close() })
 	for _, s := range []string{outbox.Schema, outbox.RelayStateSchema, inbox.Schema, restore.StateSchema, idempotency.Schema} {
 		if _, err := db.Exec(s); err != nil {
 			t.Fatal(err)
